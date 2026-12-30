@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>رفيق القرآن — على نمط ترتيل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ea;
+  --paper:#fffdf7;
+  --ink:#1b2a24;
+  --muted:#61756b;
+  --brand:#0f5132;
+  --brand-dark:#0b3b24;
+  --brand-soft:#e6f2ec;
+  --gold:#c59b27;
+  --border:#e3dcc9;
+  --ok-bg:#dcf5e7;
+  --ok-fg:#126e3d;
+  --err-bg:#fde8e8;
+  --err-fg:#b42318;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Tajawal',system-ui,sans-serif;
+  padding-bottom:105px;
+}
+header{
+  background:linear-gradient(135deg,#0f5132,#0a3622);
+  color:#fff;
+  padding:14px 16px;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.top-row{
+  max-width:860px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{margin:0;font-size:1.2rem;font-weight:700}
+.brand span{font-size:.82rem;opacity:.85;display:block}
+.nav-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-controls button, .nav-controls input, .nav-controls select{
+  font:inherit;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  padding:6px 10px;
+  font-size:.9rem;
+}
+.nav-controls input{width:68px;text-align:center}
+.nav-controls button{cursor:pointer;font-weight:700}
+.nav-controls button:hover{background:rgba(255,255,255,.22)}
+.nav-controls option{color:#111}
+
+.container{max-width:860px;margin:14px auto;padding:0 12px}
+
+.toolbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:10px 12px;
+  margin-bottom:12px;
+}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  font:inherit;
+  border:1px solid var(--border);
+  background:#f8f9f7;
+  color:var(--ink);
+  padding:7px 12px;
+  border-radius:10px;
+  cursor:pointer;
+  font-size:.9rem;
+  font-weight:500;
+}
+.tab-btn.active{
+  background:var(--brand);
+  color:#fff;
+  border-color:var(--brand);
+}
+.stats-mini{font-size:.85rem;color:var(--muted);font-weight:500}
+
+.mushaf{
+  background:var(--paper);
+  border:2px solid var(--border);
+  border-radius:18px;
+  padding:20px 18px;
+  box-shadow:0 8px 28px rgba(15,81,50,.06);
+  position:relative;
+  min-height:360px;
+}
+.mushaf-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  padding-bottom:10px;
+  margin-bottom:14px;
+  color:var(--brand);
+  font-weight:700;
+  font-size:.95rem;
+}
+.surah-banner{
+  text-align:center;
+  background:linear-gradient(90deg,transparent,#e6f2ec,transparent);
+  border-top:1px solid var(--gold);
+  border-bottom:1px solid var(--gold);
+  color:var(--brand-dark);
+  padding:6px;
+  margin:14px 0 10px;
+  font-weight:700;
+  font-size:1.1rem;
+}
+#verses{
+  font-family:'Amiri Quran','Traditional Arabic',serif;
+  font-size:1.72rem;
+  line-height:2.45;
+  text-align:justify;
+  text-align-last:center;
+  direction:rtl;
+}
+.word{
+  display:inline-block;
+  padding:0 3px;
+  margin:1px 0;
+  border-radius:6px;
+  cursor:pointer;
+  transition:all .18s ease;
+}
+.word.hidden-word{
+  color:transparent;
+  background:#ece8da;
+  border-bottom:2px dashed #c8bfa6;
+  user-select:none;
+}
+.word.current{
+  outline:2px solid var(--gold);
+  background:#fff6dc;
+}
+.word.hidden-word.current{
+  background:#fff0c2;
+  color:transparent;
+}
+.word.correct{
+  color:var(--ok-fg);
+  background:var(--ok-bg);
+  border-bottom:none;
+}
+.word.wrong{
+  color:var(--err-fg);
+  background:var(--err-bg);
+  border-bottom:none;
+}
+.ayah-num{
+  display:inline-block;
+  color:var(--brand);
+  font-size:1.15rem;
+  margin:0 4px;
+  font-family:'Tajawal',sans-serif;
+}
+
+.status-bar{
+  margin-top:14px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:var(--brand-soft);
+  color:var(--brand-dark);
+  font-size:.92rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.interim{
+  font-size:.88rem;
+  color:#426b58;
+  margin-top:6px;
+  min-height:1.2em;
+  text-align:center;
+}
+
+.bottom-dock{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(255,253,247,.96);
+  backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+  padding:10px 14px;
+  z-index:30;
+  box-shadow:0 -4px 18px rgba(0,0,0,.06);
+}
+.dock-inner{
+  max-width:860px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.mic-btn{
+  flex:1;
+  max-width:260px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:var(--brand);
+  color:#fff;
+  border:0;
+  border-radius:999px;
+  padding:12px 20px;
+  font:inherit;
+  font-weight:700;
+  font-size:1rem;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(15,81,50,.28);
+}
+.mic-btn.recording{
+  background:#b42318;
+  animation:pulse 1.4s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(180,35,24,.45)}
+  70%{box-shadow:0 0 0 12px rgba(180,35,24,0)}
+  100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}
+}
+.dock-btn{
+  font:inherit;
+  background:#fff;
+  border:1px solid var(--border);
+  color:var(--ink);
+  border-radius:12px;
+  padding:10px 12px;
+  cursor:pointer;
+  font-size:.88rem;
+  font-weight:600;
+}
+
+.modal-bg{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:50;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.modal-bg.show{display:flex}
+.modal{
+  background:#fff;
+  border-radius:18px;
+  max-width:500px;
+  width:100%;
+  padding:18px;
+  max-height:80vh;
+  overflow:auto;
+}
+.modal h3{margin:0 0 10px;color:var(--brand)}
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-row input{
+  flex:1;font:inherit;padding:9px 12px;border:1px solid var(--border);border-radius:10px;
+}
+.search-row button{
+  font:inherit;padding:9px 14px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer;font-weight:700;
+}
+.res-item{
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  margin-bottom:8px;
+  cursor:pointer;
+}
+.res-item:hover{background:var(--brand-soft)}
+.err-list{list-style:none;padding:0;margin:0}
+.err-list li{padding:8px;border-bottom:1px solid #eee;font-size:.92rem}
+
+@media(max-width:600px){
+  #verses{font-size:1.48rem;line-height:2.35}
+  .mushaf{padding:14px 12px}
+  .dock-btn span{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="brand">
+      <div>
+        <h1>رفيق القرآن</h1>
+        <span>مصحف وتسميع صوتي (نمط ترتيل)</span>
+      </div>
+    </div>
+    <div class="nav-controls">
+      <button id="prevPage" title="الصفحة السابقة">‹</button>
+      <input id="pageInput" type="number" min="1" max="604" value="1" aria-label="رقم الصفحة">
+      <button id="goPage">انتقال</button>
+      <button id="nextPage" title="الصفحة التالية">›</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab-btn active" id="modeHide">وضع التسميع (إخفاء)</button>
+      <button class="tab-btn" id="modeShow">وضع القراءة (إظهار)</button>
+      <button class="tab-btn" id="openSearch">🔍 بحث عن آية</button>
+      <button class="tab-btn" id="openErrors">📋 سجل الأخطاء (<span id="errBadge">0</span>)</button>
+    </div>
+    <div class="stats-mini" id="progressStats">0 / 0 كلمة</div>
+  </div>
+
+  <div class="mushaf">
+    <div class="mushaf-header">
+      <span id="surahTitle">سورة الفاتحة</span>
+      <span id="juzTitle">الجزء 1 — ص 1</span>
+    </div>
+    <div id="verses">جارٍ تحميل الصفحة...</div>
+    <div class="interim" id="interim"></div>
+    <div class="status-bar">
+      <span id="statusText">اضغط زر الميكروفون بالأسفل وابدأ التسميع.</span>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="autoNext" checked>
+        انتقال تلقائي
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-dock">
+  <div class="dock-inner">
+    <button class="dock-btn" id="skipBtn" title="تخطي الكلمة الحالية">⏭ <span>تخطي</span></button>
+    <button class="mic-btn" id="micBtn">🎙 ابدأ التسميع</button>
+    <button class="dock-btn" id="resetBtn" title="إعادة الصفحة">↺ <span>إعادة</span></button>
+  </div>
+</div>
+
+<!-- نافذة البحث -->
+<div class="modal-bg" id="searchModal">
+  <div class="modal">
+    <h3>البحث عن آية (كتابة أو بالصوت)</h3>
+    <div class="search-row">
+      <input id="searchInput" placeholder="اكتب جزءاً من الآية...">
+      <button id="voiceSearchBtn" type="button">🎙</button>
+      <button id="doSearchBtn" type="button">بحث</button>
+    </div>
+    <div id="searchResults"></div>
+    <button class="dock-btn" style="width:100%;margin-top:8px" id="closeSearch">إغلاق</button>
+  </div>
+</div>
+
+<!-- نافذة سجل الأخطاء -->
+<div class="modal-bg" id="errorsModal">
+  <div class="modal">
+    <h3>سجل الكلمات التي أخطأت فيها</h3>
+    <ul class="err-list" id="errorsList"></ul>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="dock-btn" style="flex:1" id="clearErrors">مسح السجل</button>
+      <button class="dock-btn" style="flex:1" id="closeErrors">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TOTAL_PAGES = 604;
+const LS_PAGE = "tarteel_clone_page_v2";
+const LS_ERRS = "tarteel_clone_errors_v2";
+const $ = id => document.getElementById(id);
+
+let currentPage = Math.min(Math.max(1, Number(localStorage.getItem(LS_PAGE)) || 1), TOTAL_PAGES);
+let errorLog = JSON.parse(localStorage.getItem(LS_ERRS) || "[]");
+let wordsData = []; // {el, text, clean, ayah, surah}
+let curIdx = 0;
+let mode = "hide"; // hide | show
+let recognition = null;
+let isListening = false;
+let lastFinalIdx = 0;
+
+// PWA manifest ديناميكي
+(function(){
+  const m = {
+    name: "رفيق القرآن",
+    short_name: "رفيق القرآن",
+    start_url: "./",
+    display: "standalone",
+    background_color: "#f6f3ea",
+    theme_color: "#0f5132",
+    lang: "ar",
+    dir: "rtl"
+  };
+  const l = document.createElement("link");
+  l.rel = "manifest";
+  l.href = URL.createObjectURL(new Blob([JSON.stringify(m)], {type:"application/manifest+json"}));
+  document.head.appendChild(l);
+})();
+
+function norm(s){
+  return (s||"")
+    .normalize("NFKD")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"")
+    .replace(/[إأآٱا]/g,"ا")
+    .replace(/ى/g,"ي")
+    .replace(/ة/g,"ه")
+    .replace(/[ؤئ]/g,"ء")
+    .replace(/[^\u0621-\u064A]/g,"");
+}
+
+function updateErrUI(){
+  $("errBadge").textContent = errorLog.length;
+  localStorage.setItem(LS_ERRS, JSON.stringify(errorLog.slice(-100)));
+}
+
+function updateProgress(){
+  $("progressStats").textContent = `${curIdx} / ${wordsData.length} كلمة`;
+}
+
+function highlightCurrent(){
+  wordsData.forEach((w, i) => {
+    w.el.classList.remove("current");
+    if(mode === "hide" && i >= curIdx && !w.revealed){
+      w.el.classList.add("hidden-word");
+    }else{
+      w.el.classList.remove("hidden-word");
+    }
+  });
+  if(curIdx < wordsData.length){
+    wordsData[curIdx].el.classList.add("current");
+    wordsData[curIdx].el.scrollIntoView({behavior:"smooth", block:"center"});
+  }
+  updateProgress();
+}
+
+async function loadPage(p, autoStart = false){
+  stopMic();
+  currentPage = Math.min(Math.max(1, Number(p)||1), TOTAL_PAGES);
+  localStorage.setItem(LS_PAGE, String(currentPage));
+  $("pageInput").value = currentPage;
+  $("verses").innerHTML = "جارٍ تحميل الصفحة...";
+  $("statusText").textContent = "جارٍ جلب آيات الصفحة...";
+
+  try{
+    const res = await fetch(`https://api.alquran.cloud/v1/page/${currentPage}/quran-uthmani`);
+    const json = await res.json();
+    if(json.code !== 200) throw new Error("API");
+
+    const ayahs = json.data.ayahs;
+    wordsData = [];
+    curIdx = 0;
+
+    const firstAyah = ayahs[0];
+    $("surahTitle").textContent = firstAyah.surah.name;
+    $("juzTitle").textContent = `الجزء ${firstAyah.juz} — ص ${currentPage}`;
+
+    const frag = document.createDocumentFragment();
+    let lastSurah = null;
+
+    for(const a of ayahs){
+      if(a.surah.number !== lastSurah){
+        lastSurah = a.surah.number;
+        if(a.numberInSurah === 1){
+          const banner = document.createElement("div");
+          banner.className = "surah-banner";
+          banner.textContent = a.surah.name;
+          frag.appendChild(banner);
+        }
+      }
+      const ws = a.text.trim().split(/\s+/).filter(Boolean);
+      for(const wText of ws){
+        const span = document.createElement("span");
+        span.className = "word" + (mode === "hide" ? " hidden-word" : "");
+        span.textContent = wText + " ";
+        const idx = wordsData.length;
+        span.onclick = () => {
+          // عند الضغط على الكلمة المخفية تُكشف وتُحسب
+          wordsData[idx].revealed = true;
+          span.classList.remove("hidden-word");
+          if(idx === curIdx){
+            curIdx++;
+            highlightCurrent();
+          }
+        };
+        frag.appendChild(span);
+        wordsData.push({
+          el: span,
+          text: wText,
+          clean: norm(wText),
+          ayah: a.numberInSurah,
+          surah: a.surah.name,
+          revealed: false
+        });
+      }
+      const num = document.createElement("span");
+      num.className = "ayah-num";
+      num.textContent = `﴿${a.numberInSurah}﴾`;
+      frag.appendChild(num);
+    }
+
+    $("verses").innerHTML = "";
+    $("verses").appendChild(frag);
+    highlightCurrent();
+    $("statusText").textContent = mode === "hide"
+      ? "الآيات مخفية — ابدأ القراءة لتظهر الكلمات تلقائياً."
+      : "وضع القراءة جاهز — اضغط الميكروفون للمتابعة.";
+    if(autoStart) startMic();
+  }catch(e){
+    $("verses").textContent = "تعذر تحميل الصفحة. تأكد من اتصالك بالإنترنت.";
+    $("statusText").textContent = "فشل الاتصال.";
+  }
+}
+
+function handleSpokenWord(raw){
+  if(curIdx >= wordsData.length) return;
+  const s = norm(raw);
+  if(!s) return;
+
+  const target = wordsData[curIdx];
+  // نافذة تسامح بسيطة: إذا قرأ الكلمة الحالية أو الكلمة اللي بعدها مباشرة
+  if(s === target.clean){
+    target.revealed = true;
+    target.el.classList.remove("hidden-word","wrong");
+    target.el.classList.add("correct");
+    curIdx++;
+  }else if(curIdx + 1 < wordsData.length && s === wordsData[curIdx + 1].clean){
+    target.revealed = true;
+    target.el.classList.remove("hidden-word");
+    target.el.classList.add("wrong");
+    logError(target, raw);
+    const next = wordsData[curIdx + 1];
+    next.revealed = true;
+    next.el.classList.remove("hidden-word");
+    next.el.classList.add("correct");
+    curIdx += 2;
+  }else{
+    target.revealed = true;
+    target.el.classList.remove("hidden-word");
+    target.el.classList.add("wrong");
+    logError(target, raw);
+    curIdx++;
+  }
+
+  highlightCurrent();
+  if(curIdx >= wordsData.length){
+    stopMic();
+    $("statusText").textContent = `ما شاء الله! أتممت الصفحة ${currentPage}.`;
+    if($("autoNext").checked && currentPage < TOTAL_PAGES){
+      $("statusText").textContent += " جارٍ الانتقال للصفحة التالية...";
+      setTimeout(() => loadPage(currentPage + 1, true), 1800);
+    }
+  }
+}
+
+function logError(target, spoken){
+  errorLog.push({
+    page: currentPage,
+    surah: target.surah,
+    ayah: target.ayah,
+    expected: target.text,
+    spoken: spoken
+  });
+  updateErrUI();
+}
+
+function startMic(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    $("statusText").textContent = "المتصفح لا يدعم التعرف الصوتي. افتحه في Google Chrome.";
+    return;
+  }
+  stopMic();
+  recognition = new SR();
+  recognition.lang = "ar-SA";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  lastFinalIdx = 0;
+  isListening = true;
+
+  $("micBtn").classList.add("recording");
+  $("micBtn").textContent = "■ إيقاف التسميع";
+  $("statusText").textContent = "أستمع الآن... اقرأ بصوت واضح.";
+
+  recognition.onresult = (e) => {
+    let interim = "";
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const r = e.results[i];
+      const txt = (r[0]?.transcript || "").trim();
+      if(r.isFinal && i >= lastFinalIdx){
+        lastFinalIdx = i + 1;
+        txt.split(/\s+/).forEach(handleSpokenWord);
+      }else if(!r.isFinal){
+        interim += txt + " ";
+      }
+    }
+    $("interim").textContent = interim ? `يُسمع الآن: ${interim}` : "";
+  };
+
+  recognition.onerror = (e) => {
+    if(e.error === "not-allowed"){
+      $("statusText").textContent = "تم رفض إذن الميكروفون. اسمح به من إعدادات المتصفح.";
+      stopMic();
+    }
+  };
+
+  recognition.onend = () => {
+    if(isListening){
+      try{ recognition.start(); }catch(_){ stopMic(); }
+    }
+  };
+
+  try{ recognition.start(); }catch(_){ stopMic(); }
+}
+
+function stopMic(){
+  isListening = false;
+  if(recognition){
+    recognition.onend = null;
+    try{ recognition.abort(); }catch(_){}
+    recognition = null;
+  }
+  $("micBtn").classList.remove("recording");
+  $("micBtn").textContent = "🎙 ابدأ التسميع";
+  $("interim").textContent = "";
+}
+
+$("micBtn").onclick = () => isListening ? stopMic() : startMic();
+$("prevPage").onclick = () => loadPage(currentPage - 1);
+$("nextPage").onclick = () => loadPage(currentPage + 1);
+$("goPage").onclick = () => loadPage($("pageInput").value);
+$("pageInput").addEventListener("keydown", e => { if(e.key==="Enter") loadPage($("pageInput").value); });
+
+$("modeHide").onclick = () => {
+  mode = "hide";
+  $("modeHide").classList.add("active");
+  $("modeShow").classList.remove("active");
+  highlightCurrent();
+};
+$("modeShow").onclick = () => {
+  mode = "show";
+  $("modeShow").classList.add("active");
+  $("modeHide").classList.remove("active");
+  highlightCurrent();
+};
+
+$("skipBtn").onclick = () => {
+  if(curIdx < wordsData.length){
+    wordsData[curIdx].revealed = true;
+    wordsData[curIdx].el.classList.remove("hidden-word");
+    curIdx++;
+    highlightCurrent();
+  }
+};
+
+$("resetBtn").onclick = () => {
+  stopMic();
+  curIdx = 0;
+  wordsData.forEach(w => {
+    w.revealed = false;
+    w.el.classList.remove("correct","wrong");
+  });
+  highlightCurrent();
+  $("statusText").textContent = "تمت إعادة ضبط الصفحة.";
+};
+
+// البحث عن آية
+$("openSearch").onclick = () => $("searchModal").classList.add("show");
+$("closeSearch").onclick = () => $("searchModal").classList.remove("show");
+$("doSearchBtn").onclick = async () => {
+  const q = $("searchInput").value.trim();
+  if(!q) return;
+  $("searchResults").innerHTML = "جارٍ البحث...";
+  try{
+    const r = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/ar`);
+    const j = await r.json();
+    const matches = (j.data?.matches || []).slice(0, 8);
+    if(!matches.length){
+      $("searchResults").innerHTML = "لم يتم العثور على نتائج.";
+      return;
+    }
+    $("searchResults").innerHTML = "";
+    matches.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "res-item";
+      div.innerHTML = `<strong>${m.surah.name} — آية ${m.numberInSurah}</strong><div style="margin-top:4px;font-size:.92rem">${m.text}</div>`;
+      div.onclick = async () => {
+        const ar = await fetch(`https://api.alquran.cloud/v1/ayah/${m.surah.number}:${m.numberInSurah}`);
+        const aj = await ar.json();
+        $("searchModal").classList.remove("show");
+        loadPage(aj.data.page);
+      };
+      $("searchResults").appendChild(div);
+    });
+  }catch(_){
+    $("searchResults").innerHTML = "تعذر البحث.";
+  }
+};
+
+$("voiceSearchBtn").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return;
+  const r = new SR();
+  r.lang = "ar-SA";
+  r.onresult = (e) => {
+    $("searchInput").value = e.results[0][0].transcript;
+    $("doSearchBtn").click();
+  };
+  r.start();
+};
+
+// سجل الأخطاء
+$("openErrors").onclick = () => {
+  const ul = $("errorsList");
+  ul.innerHTML = errorLog.length ? "" : "<li>لا توجد أخطاء مسجلة بعد.</li>";
+  [...errorLog].reverse().forEach(er => {
+    const li = document.createElement("li");
+    li.innerHTML = `<strong>ص ${er.page} (${er.surah} - آية ${er.ayah}):</strong> الكلمة الصحيحة «<span style="color:#126e3d">${er.expected}</span>» — سمعت «<span style="color:#b42318">${er.spoken}</span>»`;
+    ul.appendChild(li);
+  });
+  $("errorsModal").classList.add("show");
+};
+$("closeErrors").onclick = () => $("errorsModal").classList.remove("show");
+$("clearErrors").onclick = () => {
+  errorLog = [];
+  updateErrUI();
+  $("errorsList").innerHTML = "<li>تم مسح السجل.</li>";
+};
+
+updateErrUI();
+loadPage(currentPage);
+</script>
+</body>
+</html>
